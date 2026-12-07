@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="316" viewBox="0 0 1120 316" role="img" aria-labelledby="title desc">
+  <title id="title">Bridge deck width comparison</title>
+  <desc id="desc">The synthetic target revision compares two cited measurements at station 2+000. The schedule gives 10 m and the drawing gives 9 m for the deck of BR-CHANGED.</desc>
+  <defs>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M32 0H0V32" fill="none" stroke="#24434c" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="1120" height="316" rx="14" fill="#102b34"/>
+  <path d="M493 0H1106Q1120 0 1120 14V302Q1120 316 1106 316H493Z" fill="url(#grid)"/>
+  <g font-family="Segoe UI, Arial, sans-serif">
+    <text x="42" y="48" fill="#99ddd3" font-size="14" font-weight="700" letter-spacing="2">SYNTHETIC CASE STUDY</text>
+    <text x="39" y="133" fill="#ffffff" font-size="55" font-weight="700">BR-CHANGED</text>
+    <text x="43" y="176" fill="#d6ebe9" font-size="23">Deck width at chainage 2+000</text>
+    <text x="43" y="210" fill="#b7d1d1" font-size="18">NH-1  /  Left carriageway</text>
+    <rect x="42" y="246" width="234" height="36" rx="6" fill="#f2cf88"/>
+    <text x="57" y="269" fill="#392e19" font-size="15" font-weight="700">ADVISORY  ·  PENDING REVIEW</text>
+    <text x="535" y="55" fill="#d6ebe9" font-size="18">Schedule</text>
+    <text x="1049" y="56" fill="#80dfce" font-size="27" font-weight="700" text-anchor="end">10 m</text>
+    <path d="M535 87H1049M535 77V97M1049 77V97" fill="none" stroke="#80dfce" stroke-width="5"/>
+    <text x="535" y="152" fill="#d6ebe9" font-size="18">Drawing</text>
+    <text x="998" y="153" fill="#f2cf88" font-size="27" font-weight="700" text-anchor="end">9 m</text>
+    <path d="M535 183H998M535 173V193M998 173V193" fill="none" stroke="#f2cf88" stroke-width="5"/>
+    <path d="M998 197V227M1049 101V227M998 224H1049" fill="none" stroke="#a2bcbe" stroke-width="1.5" stroke-dasharray="4 4"/>
+    <text x="1049" y="269" fill="#ffffff" font-size="18" text-anchor="end">Difference of 1 m</text>
+  </g>
+</svg>
