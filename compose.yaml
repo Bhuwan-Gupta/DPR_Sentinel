@@ -1,4 +1,4 @@
-name: dpr-sentinel
+name: dpr-sentinel-public
 x-backend: &backend
   image: dpr-sentinel-public-backend
   pull_policy: never
