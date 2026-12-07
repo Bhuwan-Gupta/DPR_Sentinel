@@ -64,6 +64,7 @@
 !/docs/API_CONTRACT.md
 !/docs/ARCHITECTURE.md
 !/docs/DATA_SCHEMA.md
+!/docs/DEPLOYMENT.md
 !/frontend/.dockerignore
 !/frontend/Caddyfile
 !/frontend/Dockerfile
