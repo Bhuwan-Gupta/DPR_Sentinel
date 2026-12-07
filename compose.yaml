@@ -1,0 +1,122 @@
+name: dpr-sentinel
+x-backend: &backend
+  image: dpr-sentinel-public-backend
+  pull_policy: never
+  environment: &backend-environment
+    PGHOST: postgres
+    PGDATABASE: sentinel
+    PGUSER: sentinel
+    PGPASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}
+    PYTHONUNBUFFERED: "1"
+services:
+  postgres:
+    image: postgres:18-bookworm
+    environment:
+      POSTGRES_DB: sentinel
+      POSTGRES_USER: sentinel
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}
+    ports: ["127.0.0.1:5433:5432"]
+    networks: [default, extraction]
+    volumes: ["postgres-data:/var/lib/postgresql"]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "sentinel", "-d", "sentinel"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+  migrate:
+    <<: *backend
+    build:
+      context: ./backend
+      target: ${SENTINEL_BACKEND_TARGET:-docling}
+    command: ["python", "-m", "sentinel.admin", "migrate"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+  api:
+    <<: *backend
+    environment:
+      <<: *backend-environment
+      QDRANT_API_KEY: ${QDRANT_API_KEY:?Set QDRANT_API_KEY}
+      NEO4J_PASSWORD: ${NEO4J_PASSWORD:?Set NEO4J_PASSWORD}
+    command: ["uvicorn", "sentinel.api:app", "--host", "0.0.0.0", "--port", "8000"]
+    ports: ["127.0.0.1:8000:8000"]
+    volumes: ["sources:/var/lib/sentinel/sources"]
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/v1/ready', timeout=2)"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+  worker:
+    <<: *backend
+    command: ["python", "-m", "sentinel.worker"]
+    networks: [extraction]
+    cpus: 2.0
+    mem_limit: 3g
+    tmpfs: ["/tmp:mode=1777"]
+    init: true
+    restart: "on-failure:3"
+    environment:
+      <<: *backend-environment
+      OMP_THREAD_LIMIT: "2"
+    healthcheck:
+      test: ["CMD", "test", "-f", "/tmp/sentinel-worker-ready"]
+      interval: 3s
+      timeout: 2s
+      start_period: 90s
+      retries: 3
+    volumes: ["sources:/var/lib/sentinel/sources:ro"]
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+  frontend:
+    build: ./frontend
+    ports: ["127.0.0.1:5173:5173"]
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-T", "2", "-O", "/dev/null", "http://127.0.0.1:5173/api/v1/ready"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+  neo4j:
+    image: neo4j:5.26
+    environment:
+      NEO4J_AUTH: neo4j/${NEO4J_PASSWORD:?Set NEO4J_PASSWORD}
+      NEO4J_dbms_security_http__access__control__allow__origin: http://127.0.0.1:7474
+      NEO4J_dbms_usage__report_enabled: "false"
+    ports: ["127.0.0.1:7474:7474", "127.0.0.1:7687:7687"]
+    volumes: ["neo4j-data:/data"]
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-T", "3", "-O", "/dev/null", "http://127.0.0.1:7474/"]
+      interval: 3s
+      timeout: 4s
+      start_period: 60s
+      retries: 10
+  qdrant:
+    image: dpr-sentinel-public-qdrant
+    pull_policy: never
+    build:
+      context: ./backend
+      dockerfile_inline: |
+        FROM qdrant/qdrant:v1.16.3
+        RUN apt-get update && apt-get install -y --no-install-recommends --only-upgrade \
+            libssl3t64 openssl openssl-provider-legacy \
+            && rm -rf /var/lib/apt/lists/*
+    environment:
+      QDRANT__SERVICE__ENABLE_CORS: "false"
+      QDRANT__TELEMETRY_DISABLED: "true"
+      QDRANT__SERVICE__API_KEY: ${QDRANT_API_KEY:?Set QDRANT_API_KEY}
+    ports: ["127.0.0.1:6333:6333", "127.0.0.1:6334:6334"]
+    volumes: ["qdrant-data:/qdrant/storage"]
+volumes:
+  postgres-data:
+  neo4j-data:
+  qdrant-data:
+  sources:
+networks:
+  extraction:
+    internal: true

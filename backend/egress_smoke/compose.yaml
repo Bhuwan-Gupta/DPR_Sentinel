@@ -1,0 +1,13 @@
+services:
+  api:
+    environment:
+      PYTHONPATH: /m4-egress
+      SENTINEL_EGRESS_SMOKE: api,postgres,qdrant,neo4j
+    volumes:
+      - ./backend/egress_smoke:/m4-egress:ro
+  worker:
+    environment:
+      PYTHONPATH: /m4-egress
+      SENTINEL_EGRESS_SMOKE: postgres
+    volumes:
+      - ./backend/egress_smoke:/m4-egress:ro
